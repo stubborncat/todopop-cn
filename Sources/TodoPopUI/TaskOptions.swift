@@ -1,5 +1,28 @@
+import AppKit
 import SwiftUI
 import TodoPopKit
+
+private extension TodoItem.Priority {
+    var tagColor: NSColor {
+        switch self {
+        case .high: .systemRed
+        case .normal: .systemOrange
+        case .low: .systemBlue
+        }
+    }
+
+    // A non-template image keeps the tag color in native macOS menus.
+    var tagImage: NSImage {
+        let color = tagColor
+        let image = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { rect in
+            color.setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 2.5, dy: 2.5)).fill()
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+}
 
 struct TaskOptions: View {
     let priority: TodoItem.Priority
@@ -10,15 +33,25 @@ struct TaskOptions: View {
     @State private var draft = Date()
     var body: some View {
         Menu {
-            ForEach(TodoItem.Priority.allCases, id: \.self) { level in
-                Button { save(level, reminder) } label: {
-                    Label(level.rawValue, systemImage: priority == level ? "checkmark" : "flag")
+            Picker("优先级", selection: Binding(
+                get: { priority },
+                set: { save($0, reminder) }
+            )) {
+                ForEach(TodoItem.Priority.allCases, id: \.self) { level in
+                    Label {
+                        Text(level.rawValue)
+                    } icon: {
+                        Image(nsImage: level.tagImage).renderingMode(.original)
+                    }.tag(level)
                 }
-            }
+            }.pickerStyle(.inline).labelsHidden()
         } label: {
-            Image(systemName: priority == .normal ? "flag" : "flag.fill")
-                .foregroundStyle(priority == .high ? Color.red : priority == .low ? Color.blue : Color.secondary)
+            Image(nsImage: priority.tagImage).renderingMode(.original)
+                .frame(width: 20, height: 22)
+                .contentShape(Rectangle())
         }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .accessibilityLabel("优先级")
+        .accessibilityValue(priority.rawValue)
         .help("优先级 · " + priority.rawValue)
         Button {
             let nine = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? Date()
