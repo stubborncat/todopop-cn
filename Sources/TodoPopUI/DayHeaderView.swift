@@ -86,6 +86,9 @@ struct DayHeaderView: View {
             Button("回到今天") { jumpToToday() }.keyboardShortcut("t", modifiers: .command)
             Divider()
             Button("按优先级排序") { store.sortPriority(selectedDay) }
+            if isToday && store.unfinished(before: store.today()).count > 0 {
+                Button("将未完成任务延期到今天") { _ = store.rollOver(into: store.today()) }
+            }
             Button("清除当天已完成的任务") { store.clearCompleted(on: selectedDay) }
             Divider()
             if store.iCloudAvailable {

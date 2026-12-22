@@ -158,10 +158,23 @@ test("rollOverPullsOnlyUnfinishedFromThePast") {
     check(moved == 2, "two open past items rolled over")
     let titles = store.items(on: today).map(\.title)
     check(titles.contains("today-existing"), "today's own item stays")
-    check(titles.contains("yest-open"), "yesterday's open item moved")
-    check(titles.contains("two-ago-open"), "two-days-ago open item moved")
+    check(titles.contains("!yest-open"), "yesterday's open item moved and marked")
+    check(titles.contains("!two-ago-open"), "two-days-ago open item moved and marked")
     check(titles.contains("yest-done") == false, "completed item NOT moved")
     check(store.items(on: yesterday).map(\.title) == ["yest-done"], "completed stays on yesterday")
+}
+
+test("rollOverMarksDeferredTitlesAndDoesNotDuplicate") {
+    let store = makeStore()
+    let today = store.today()
+    let yesterday = store.addingDays(-1, to: today)
+    store.add(title: "needs follow-up", to: yesterday)
+    store.add(title: "!already marked", to: yesterday)
+
+    check(store.rollOver(into: today) == 2, "two tasks deferred")
+    check(store.items(on: today).map(\.title).contains("!needs follow-up"), "deferred task gets exclamation mark")
+    check(store.items(on: today).map(\.title).contains("!already marked"), "existing mark is preserved")
+    check(store.rollOver(into: today) == 0, "deferred tasks are not moved twice")
 }
 
 test("clearCompletedRemovesOnlyCompletedThatDay") {

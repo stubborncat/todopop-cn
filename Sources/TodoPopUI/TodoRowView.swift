@@ -96,6 +96,9 @@ struct TodoRowView: View {
             Divider()
             Button("移到昨天") { moveDay(-1) }
             Button("移到今天") { store.move(item.id, to: store.today()) }
+            if store.dayKey(item.day) < store.today() && !item.isCompleted {
+                Button("延期到今天并加 !") { deferToToday() }
+            }
             Button("移到明天") { moveDay(1) }
             Divider()
             Button(item.isCompleted ? "标记为未完成" : "标记为已完成") { store.toggle(item.id) }
@@ -134,6 +137,14 @@ struct TodoRowView: View {
 
     private func moveDay(_ days: Int) {
         store.move(item.id, to: store.addingDays(days, to: store.today()))
+    }
+
+    private func deferToToday() {
+        guard var updated = store.items.first(where: { $0.id == item.id }) else { return }
+        if !updated.title.hasPrefix("!") { updated.title = "!" + updated.title }
+        updated.day = store.today()
+        updated.sortOrder = (store.items(on: store.today()).map(\.sortOrder).max() ?? -1) + 1
+        store.put(updated)
     }
 
     private func commitRename() {

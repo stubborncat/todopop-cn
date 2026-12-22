@@ -25,11 +25,11 @@ struct FooterView: View {
                 Button {
                     withAnimation(Theme.nav) { _ = store.rollOver(into: store.today()) }
                 } label: {
-                    Label("转入 \(backlog) 项", systemImage: "arrow.uturn.down")
+                    Label("延期 \(backlog) 项", systemImage: "arrow.uturn.down")
                         .font(.system(size: 11, weight: .semibold))
                 }
                 .buttonStyle(CapsuleButtonStyle())
-                .help("将之前未完成的 \(backlog) 项移到今天")
+                .help("将之前未完成的 \(backlog) 项延期到今天，并加上感叹号")
                 .transition(.scale.combined(with: .opacity))
             }
         }
