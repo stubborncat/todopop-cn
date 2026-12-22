@@ -50,7 +50,12 @@ public struct TodoPanelView: View {
             FooterView(selectedDay: $selectedDay, store: store)
         }
         .frame(width: Theme.panelWidth, height: Theme.panelHeight)
-        .background(VisualEffectView(material: .popover).ignoresSafeArea())
+        .background {
+            ZStack {
+                VisualEffectView(material: .popover).ignoresSafeArea()
+                LiquidGlassOverlay().ignoresSafeArea()
+            }
+        }
         .environment(\.locale, Locale(identifier: "zh_CN"))
         .tint(Theme.accent)
         // The app stays open for days. When the calendar day rolls over, snap to the new
