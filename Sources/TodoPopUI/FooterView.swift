@@ -29,7 +29,7 @@ struct FooterView: View {
                         .font(.system(size: 11, weight: .semibold))
                 }
                 .buttonStyle(CapsuleButtonStyle())
-                .help("将之前未完成的 \(backlog) 项延期到今天，并加上感叹号")
+                .help("将之前未完成的 \(backlog) 项延期到今天，并显示延期图标")
                 .transition(.scale.combined(with: .opacity))
             }
         }
