@@ -54,6 +54,14 @@ struct TodoRowView: View {
                     if !editing { title = newTitle }
                 }
 
+            if item.isDeferred {
+                Image(systemName: "exclamationmark.circle.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .symbolEffect(.pulse, options: .repeating.speed(0.7), value: item.isDeferred)
+                    .help("延期任务")
+            }
+
             TaskOptions(priority: item.level, reminder: item.reminder, day: item.day) { level, date in
                 guard var updated = store.items.first(where: { $0.id == item.id }) else { return }
                 updated.priority = level
@@ -97,7 +105,7 @@ struct TodoRowView: View {
             Button("移到昨天") { moveDay(-1) }
             Button("移到今天") { store.move(item.id, to: store.today()) }
             if store.dayKey(item.day) < store.today() && !item.isCompleted {
-                Button("延期到今天并加 !") { deferToToday() }
+                Button("延期到今天并标记") { deferToToday() }
             }
             Button("移到明天") { moveDay(1) }
             Divider()
@@ -141,7 +149,7 @@ struct TodoRowView: View {
 
     private func deferToToday() {
         guard var updated = store.items.first(where: { $0.id == item.id }) else { return }
-        if !updated.title.hasPrefix("!") { updated.title = "!" + updated.title }
+        updated.isDeferred = true
         updated.day = store.today()
         updated.sortOrder = (store.items(on: store.today()).map(\.sortOrder).max() ?? -1) + 1
         store.put(updated)
