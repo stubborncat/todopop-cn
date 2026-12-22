@@ -44,8 +44,8 @@ and move **TodoPop.app** to `/Applications`. It lives in your menu bar — there
   direction.
 - **History** — every task is bucketed by day and persisted; navigate to any past/future day.
 - **Move between days** — right-click a task → Move to Yesterday / Today / Tomorrow.
-- **Roll over** — on Today, a "Roll over N" action pulls every unfinished task from earlier
-  days into today.
+- **Roll over** — on Today, a "延期 N 项" action pulls every unfinished task from earlier
+  days into today and adds a leading `!` to mark deferred tasks. Existing marks are preserved.
 - **Progress** — a slim day-completion bar under the header; footer shows "N of M done" or
   "All done".
 - **iCloud sync** (Mac↔Mac) — ⋯ → "Sync via iCloud" stores the data file in iCloud Drive so
