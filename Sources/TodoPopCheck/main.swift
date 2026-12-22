@@ -158,8 +158,10 @@ test("rollOverPullsOnlyUnfinishedFromThePast") {
     check(moved == 2, "two open past items rolled over")
     let titles = store.items(on: today).map(\.title)
     check(titles.contains("today-existing"), "today's own item stays")
-    check(titles.contains("!yest-open"), "yesterday's open item moved and marked")
-    check(titles.contains("!two-ago-open"), "two-days-ago open item moved and marked")
+    check(titles.contains("yest-open"), "yesterday's open item moved without renaming")
+    check(titles.contains("two-ago-open"), "two-days-ago open item moved without renaming")
+    check(store.items(on: today).filter { $0.title == "yest-open" }.allSatisfy(\.isDeferred), "yesterday's item gets deferred icon state")
+    check(store.items(on: today).filter { $0.title == "two-ago-open" }.allSatisfy(\.isDeferred), "two-days-ago item gets deferred icon state")
     check(titles.contains("yest-done") == false, "completed item NOT moved")
     check(store.items(on: yesterday).map(\.title) == ["yest-done"], "completed stays on yesterday")
 }
@@ -172,9 +174,18 @@ test("rollOverMarksDeferredTitlesAndDoesNotDuplicate") {
     store.add(title: "!already marked", to: yesterday)
 
     check(store.rollOver(into: today) == 2, "two tasks deferred")
-    check(store.items(on: today).map(\.title).contains("!needs follow-up"), "deferred task gets exclamation mark")
-    check(store.items(on: today).map(\.title).contains("!already marked"), "existing mark is preserved")
+    check(store.items(on: today).map(\.title).contains("needs follow-up"), "deferred task title stays unchanged")
+    check(store.items(on: today).map(\.title).contains("already marked"), "legacy title is normalized")
+    check(store.items(on: today).allSatisfy(\.isDeferred), "deferred state is stored separately")
     check(store.rollOver(into: today) == 0, "deferred tasks are not moved twice")
+}
+
+test("legacyExclamationTitleMigratesToDeferredState") {
+    let item = TodoItem(title: "!old deferred", day: makeStore().today(), sortOrder: 0)
+    let data = try! JSONEncoder().encode(item)
+    let decoded = try! JSONDecoder().decode(TodoItem.self, from: data)
+    check(decoded.title == "old deferred", "legacy exclamation is removed from title")
+    check(decoded.isDeferred, "legacy exclamation becomes deferred state")
 }
 
 test("clearCompletedRemovesOnlyCompletedThatDay") {
