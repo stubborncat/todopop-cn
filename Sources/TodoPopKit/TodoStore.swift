@@ -298,8 +298,7 @@ public final class TodoStore {
         items.first { $0.id == id }?.day
     }
 
-    /// Pull every incomplete todo from before `day` into `day`, marking each deferred
-    /// title with a leading exclamation mark. Existing marks are preserved.
+    /// Pull every incomplete todo from before `day` into `day` and mark it deferred.
     @discardableResult
     public func rollOver(into day: Date) -> Int {
         let key = dayKey(day)
@@ -310,9 +309,10 @@ public final class TodoStore {
             order += 1
             items[i].day = key
             items[i].sortOrder = order
-            if !items[i].title.hasPrefix("!") {
-                items[i].title = "!" + items[i].title
+            if items[i].title.hasPrefix("!") {
+                items[i].title = String(items[i].title.dropFirst()).trimmingCharacters(in: .whitespaces)
             }
+            items[i].isDeferred = true
         }
         if !toMove.isEmpty { save() }
         return toMove.count
